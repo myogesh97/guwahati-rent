@@ -21,7 +21,6 @@ import { showcasePins } from './showcase';
 const discard = (_drawn: unknown): null => null;
 
 export const DEMO_PREFIX = 'demo-';
-export const isDemoId = (id: string): boolean => id.startsWith(DEMO_PREFIX);
 
 export const SCENARIOS = {
   normal: 25,

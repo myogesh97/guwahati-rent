@@ -1,6 +1,6 @@
 // Shared, dependency-free rules used by BOTH the browser (src/) and Edge Functions.
 // Keep this file free of Deno/DOM globals; it imports only pii.ts, which follows the same rule.
-import { PII_MESSAGE, scrubPublicText } from './pii.ts';
+import { scrubPublicText } from './pii.ts';
 // SPEC §2 (bbox), §10 (plausibility bands).
 
 export const BBOX = { minLng: 91.55, minLat: 26.05, maxLng: 91.95, maxLat: 26.25 } as const;
@@ -203,7 +203,6 @@ export function sqftBand(sqft: number | null | undefined): SqftBand | null {
 /** Free-text answers that appear on the public map. They must not carry contact details. */
 export const PUBLIC_TEXT_FIELDS = ['society_name', 'water_note', 'waterlog_note', 'one_liner'] as const;
 
-export const CONTACT_INFO_MESSAGE = PII_MESSAGE.contact;
 export { hasContactInfo, scrubPublicText } from './pii.ts';
 
 /**

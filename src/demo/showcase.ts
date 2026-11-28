@@ -1225,6 +1225,3 @@ function store({ area: _area, at, on, monsoon, size, type, bhk, ...answers }: Re
 export function showcasePins(): PublicPin[] {
   return RECORDS.map(store);
 }
-
-/** Neighbourhood names in record order, for tests and reports only. */
-export const SHOWCASE_AREAS: readonly string[] = RECORDS.map((r) => r.area);
