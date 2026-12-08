@@ -1061,7 +1061,7 @@ body.view-list .map-hint {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  flex: 1;
+  flex: 1 1 auto;
 }
 .dlg::backdrop {
   background: rgba(16, 42, 53, 0.45);
@@ -1103,7 +1103,7 @@ body.view-list .map-hint {
   overflow-y: auto;
   overscroll-behavior: contain;
   scroll-padding-block: var(--s3); /* a focused field scrolls in with its focus outline */
-  flex: 1;
+  flex: 1 1 auto;
   min-height: 0;
 }
 .dlg-body > h2 {
