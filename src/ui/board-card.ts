@@ -2,7 +2,7 @@
 import { ApiError, boardImageUrl, reportTolet } from '../api';
 import { POLICY } from '../config';
 import { expiresIn, relativeDate } from '../format';
-import { browserId } from '../tokens';
+import { browserId, hasReportedTolet, markToletReported } from '../tokens';
 import type { PublicBoard } from '../types';
 import { $dialog, keepFocus, openDialog } from './dialog';
 import { TurnstileWidget } from './turnstile';
@@ -21,9 +21,8 @@ export function setupBoardCard() {
   // Explicit consent (PHASE-2C §2c.1-C): the second press needs the box ticked.
   const consent = $<HTMLInputElement>('board-consent');
   consent.addEventListener('change', () => {
-    if (!report.hidden && current && !reported.has(current.id)) gone.disabled = !consent.checked;
+    if (!report.hidden && current && !hasReportedTolet(current.id)) gone.disabled = !consent.checked;
   });
-  const reported = new Set<string>();
   let current: PublicBoard | null = null;
 
   // Once the full photo is showing (or failed), the button has nothing more to do. aria-disabled,
@@ -60,7 +59,7 @@ export function setupBoardCard() {
       const token = await turnstile.waitForToken();
       if (!token) throw new ApiError('Please complete the spam check, then try again.', 0);
       await reportTolet(current.id, browserId(), token);
-      reported.add(current.id);
+      markToletReported(current.id);
       report.hidden = true;
       status.textContent = `Thanks. Boards reported gone by ${POLICY.reportThreshold} people are taken off the map.`;
       // The button stays disabled (reported); the next step is closing.
@@ -92,8 +91,8 @@ export function setupBoardCard() {
       report.hidden = true;
       consent.checked = false;
       gone.textContent = 'Board is gone';
-      gone.disabled = reported.has(board.id);
-      status.textContent = reported.has(board.id) ? 'You reported this board as gone.' : '';
+      gone.disabled = hasReportedTolet(board.id);
+      status.textContent = hasReportedTolet(board.id) ? 'You reported this board as gone.' : '';
       openDialog(dlg, trigger);
     },
   };

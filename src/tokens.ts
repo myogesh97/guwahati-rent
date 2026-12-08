@@ -3,6 +3,7 @@
 
 const TOKENS_KEY = 'gr.editTokens';
 const BROWSER_KEY = 'gr.browserId';
+const REPORTED_TOLET_KEY = 'gr.reportedTolet';
 // Old name kept so returning visitors don't see the welcome again.
 const WELCOME_KEY = 'gr.consent.v1';
 
@@ -54,3 +55,18 @@ export function forgetEditToken(pinId: string): void {
 /** The welcome was shown and closed once. It is not consent: each form asks for that. */
 export const hasSeenWelcome = (): boolean => read<boolean>(WELCOME_KEY, false);
 export const markWelcomeSeen = (): void => write(WELCOME_KEY, true);
+
+/**
+ * Boards this browser has reported gone, so the button stays disabled across a refresh (the
+ * server already remembers via the hashed browser id; this just keeps the UI in sync with it).
+ */
+export const hasReportedTolet = (boardId: string): boolean =>
+  !!read<Record<string, true>>(REPORTED_TOLET_KEY, {})[boardId];
+
+export function markToletReported(boardId: string): void {
+  const all = read<Record<string, true>>(REPORTED_TOLET_KEY, {});
+  all[boardId] = true;
+  const ids = Object.keys(all);
+  if (ids.length > 500) delete all[ids[0]]; // boards expire long before this would ever matter
+  write(REPORTED_TOLET_KEY, all);
+}
