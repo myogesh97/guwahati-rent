@@ -362,6 +362,9 @@ async function boot(): Promise<void> {
       });
 
   try {
+    // Let the welcome dialog / first view paint before MapLibre's long start-up task blocks the
+    // main thread (on slow phones it held back the first paint by seconds).
+    await new Promise<void>((r) => requestAnimationFrame(() => setTimeout(r, 0)));
     const { createMap } = await import('./map');
     state.map = await createMap($('map'));
     setStatus(null);

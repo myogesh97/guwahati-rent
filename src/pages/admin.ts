@@ -1,5 +1,6 @@
 // admin.html (NEXT-PHASES §2a.8): magic-link login + approve/reject pending To-Let boards,
-// keep/remove boards reported gone (migration 0008) and keep/remove reported pins (§4.1).
+// keep/remove boards reported gone (migration 0008), remove any board on the map, and keep/remove
+// reported pins (§4.1).
 // supabase-js is used on this page ONLY (the public map uses plain fetch, see src/api.ts).
 // Everything privileged happens in the admin-review Edge Function, which checks `admins`.
 import { createClient, type Session } from '@supabase/supabase-js';
@@ -160,7 +161,7 @@ if (!BACKEND_READY) {
     }
   }
 
-  function goneCard(b: GoneBoard): HTMLLIElement {
+  function goneCard(b: GoneBoard, live = false): HTMLLIElement {
     const li = document.createElement('li');
     li.className = 'board';
     const full = b.public_photo_path ? boardImageUrl(b.public_photo_path) : null;
@@ -171,14 +172,14 @@ if (!BACKEND_READY) {
         : 'No location';
     li.innerHTML = `
       ${full ? `<a href="${escapeHtml(full)}" target="_blank" rel="noopener">` : ''}
-        <img src="${escapeHtml(thumb ?? '')}" alt="Reported To-Let board photo" loading="lazy" />
+        <img src="${escapeHtml(thumb ?? '')}" alt="${live ? 'To-Let board photo' : 'Reported To-Let board photo'}" loading="lazy" />
       ${full ? '</a>' : ''}
       <div class="board-body">
-        <span>${b.gone_reports} “gone” reports · posted ${relativeDate(b.created_at)} · ${expiresIn(b.expires_at)}</span>
+        <span>${live ? '' : `${b.gone_reports} “gone” reports · `}posted ${relativeDate(b.created_at)} · ${expiresIn(b.expires_at)}</span>
         <span>${map}</span>
       </div>
       <div class="board-actions">
-        <button type="button" class="a-btn" data-act="keep_board">Keep</button>
+        ${live ? '' : '<button type="button" class="a-btn" data-act="keep_board">Keep</button>'}
         <button type="button" class="a-btn a-btn-danger" data-act="remove_board">Remove</button>
       </div>`;
     for (const btn of li.querySelectorAll<HTMLButtonElement>('[data-act]')) {
@@ -191,7 +192,9 @@ if (!BACKEND_READY) {
           await review({ action, boardId: b.id });
           li.remove();
           say(action === 'keep_board' ? 'Kept. The board is back on the map.' : 'Removed.');
-          updateGoneTitle();
+          if (live) updateLiveTitle();
+          else updateGoneTitle();
+          if (action === 'keep_board') void loadLive();
         } catch (e) {
           say((e as Error).message);
           li.querySelectorAll('button').forEach((x) => (x.disabled = false));
@@ -209,10 +212,28 @@ if (!BACKEND_READY) {
   async function loadGone(): Promise<void> {
     try {
       const data = await review({ action: 'list_gone' });
-      $('gone').replaceChildren(...((data.boards as GoneBoard[]) ?? []).map(goneCard));
+      $('gone').replaceChildren(...((data.boards as GoneBoard[]) ?? []).map((b) => goneCard(b)));
       updateGoneTitle();
     } catch (e) {
       $('gone').replaceChildren();
+      say((e as Error).message);
+    }
+  }
+
+  function updateLiveTitle(): void {
+    const n = $('live').children.length;
+    $('live-title').textContent = n ? `On the map (${n})` : 'No boards on the map';
+  }
+
+  async function loadLive(): Promise<void> {
+    try {
+      const data = await review({ action: 'list_live' });
+      $('live').replaceChildren(
+        ...((data.boards as GoneBoard[]) ?? []).map((b) => goneCard(b, true)),
+      );
+      updateLiveTitle();
+    } catch (e) {
+      $('live').replaceChildren();
       say((e as Error).message);
     }
   }
@@ -323,6 +344,7 @@ if (!BACKEND_READY) {
       $('who').textContent = `Signed in as ${s.user.email ?? 'admin'}`;
       void load();
       void loadGone();
+      void loadLive();
       void loadReports();
     }
   }
@@ -341,6 +363,7 @@ if (!BACKEND_READY) {
   $('refresh').addEventListener('click', () => {
     void load();
     void loadGone();
+    void loadLive();
     void loadReports();
   });
 

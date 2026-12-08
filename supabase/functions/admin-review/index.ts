@@ -1,5 +1,6 @@
 // admin-review: To-Let boards (NEXT-PHASES §2a.7: list / approve / reject), boards reported gone
-// (migration 0008: list_gone / keep_board / remove_board) and reported pins
+// (migration 0008: list_gone / keep_board / remove_board), live boards (list_live; remove_board
+// takes any approved board) and reported pins
 // (§4.1: list_reports / keep_pin / remove_pin). Caller sends their Supabase Auth access token;
 // only users listed in `admins` get through. Every decision is written to moderation_log.
 import { z } from 'npm:zod@3';
@@ -15,6 +16,7 @@ const Body = z.discriminatedUnion('action', [
   z.object({ action: z.literal('keep_pin'), pinId: z.string().uuid() }),
   z.object({ action: z.literal('remove_pin'), pinId: z.string().uuid() }),
   z.object({ action: z.literal('list_gone') }),
+  z.object({ action: z.literal('list_live') }),
   z.object({ action: z.literal('keep_board'), boardId: z.string().uuid() }),
   z.object({ action: z.literal('remove_board'), boardId: z.string().uuid() }),
 ]);
@@ -175,6 +177,22 @@ Deno.serve(async (req) => {
       return ok(req, { boards });
     }
 
+    if (body.action === 'list_live') {
+      // Approved boards on the map now (not hidden by "gone" reports), so an admin can take one
+      // down without waiting for 3 reports.
+      const { data: rows, error } = await admin
+        .from('tolet_boards')
+        .select('id, public_photo_path, public_thumb_path, location, created_at, expires_at, gone_reports')
+        .eq('status', 'approved')
+        .lt('gone_reports', GONE_HIDES_AT)
+        .gt('expires_at', new Date().toISOString())
+        .order('created_at', { ascending: false })
+        .limit(200);
+      if (error) throw error;
+      const boards = (rows ?? []).map(({ location, ...r }) => ({ ...r, ...pointFromEwkb(location) }));
+      return ok(req, { boards });
+    }
+
     if (body.action === 'keep_board' || body.action === 'remove_board') {
       const { data: board, error } = await admin
         .from('tolet_boards')
@@ -182,10 +200,11 @@ Deno.serve(async (req) => {
         .eq('id', body.boardId)
         .maybeSingle();
       if (error) throw error;
-      if (!board || board.status !== 'approved' || board.gone_reports < GONE_HIDES_AT) {
+      const keep = body.action === 'keep_board';
+      // Keep only applies to a board hidden by reports; Remove works on any approved board.
+      if (!board || board.status !== 'approved' || (keep && board.gone_reports < GONE_HIDES_AT)) {
         return fail(req, 409, 'This board is not waiting for a decision any more.');
       }
-      const keep = body.action === 'keep_board';
       // Keep: back on the map. Old report rows stay, so the same browsers/IPs can't report it again.
       const { error: uErr } = await admin
         .from('tolet_boards')
