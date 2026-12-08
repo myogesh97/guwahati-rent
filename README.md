@@ -2,9 +2,9 @@
 
 An anonymous, crowdsourced rent map for Guwahati. Renters pin what they pay (no name, no contact, location rounded to ~110 m), and anyone can see medians by locality, monsoon waterlogging reports and photos of To-Let boards.
 
-**Live:** https://guwahati-rent.netlify.app · **Release:** `v0.5.0` · **Status:** wrapped (maintenance mode), see below.
+**Live:** https://guwahati-rent.netlify.app · **Release:** `v0.5.0` (+ 8 Dec maintenance fixes on `main`) · **Status:** wrapped (maintenance mode), production-ready; clean-data launch in progress, see below.
 
-## Status (26 Nov 2026)
+## Status (8 Dec 2026)
 
 The project is **wrapped**: no further feature phases. Phase 3 (owner listings, seeker matching, email digests) and Phase 4 (locality SEO pages, Rent Index) are **cancelled**. Only bug fixes, security fixes and the wrap-up items are in scope.
 
@@ -13,7 +13,8 @@ The project is **wrapped**: no further feature phases. Phase 3 (owner listings, 
 | Frontend | `main` auto-deploys to Netlify (Phases 0, 1, 2a, 2, 2b importer, 2c) |
 | Database | Supabase `ngssgjuagrlyhsvtiwhk`, South Asia (Mumbai); migrations `0001`–`0011` applied (26 Nov) |
 | Edge Functions | all 8 deployed (2c.2 versions) |
-| Public data | **0 rents, 0 To-Let boards** on the live map (checked 26 Nov). The map works but is empty until real rents are added |
+| Public data | **0 rents** on the live map (checked 8 Dec). The owner is emptying all test data for a clean launch, then collecting real rents |
+| 8 Dec fixes | photo metadata stripped before upload, iOS Safari dialog fix, "reported gone" remembered across refresh, temporary To-Let boost (ends 14 Dec) |
 | Demo showcase | built, opt-in (`VITE_DEMO_SHOWCASE`), **off** in production |
 | Open items | [docs/wrap/WRAP_REPORT.md](docs/wrap/WRAP_REPORT.md) (release verdict) and [docs/wrap/HUMAN_REQUIRED.md](docs/wrap/HUMAN_REQUIRED.md) (owner actions) |
 
@@ -44,7 +45,7 @@ flowchart LR
   CRON -->|x-cron-secret| EF
 ```
 
-- **Frontend** (`src/`): Vite 6 + TypeScript, no framework. MapLibre GL 6 renders one GeoJSON source (never a DOM marker per pin) over self-hosted Protomaps tiles (`public/tiles/guwahati.pmtiles`). The map chunk is lazy-loaded after first paint.
+- **Frontend** (`src/`): Vite 8 + TypeScript 6, no framework. MapLibre GL 6 renders one GeoJSON source (never a DOM marker per pin) over self-hosted Protomaps tiles (`public/tiles/guwahati.pmtiles`). The map chunk is lazy-loaded after first paint.
 - **Reads**: plain `fetch` to PostgREST views (`public_pins`, `public_tolet`, `public_stats_city`, `public_stats_locality`) and the `area_stats` RPC. Private tables are not readable by the anon key.
 - **Writes**: only through Edge Functions (`supabase/functions/`): `submit-pin`, `edit-pin`, `report-pin`, `tolet-upload-url`, `submit-tolet`, `report-tolet`, `admin-review`, `tolet-maintenance`. Each validates with zod, verifies Turnstile server-side, rate-limits on salted IP and browser hashes, and rounds coordinates (pins 3 dp, boards 4 dp).
 - **Privacy in the database** (`0010_privacy_k_anon.sql`): a society name is public only when 3+ pins within 300 m share it; size is public only as a band; stats are medians of groups of 3+.
@@ -80,7 +81,7 @@ Frontend (`.env`, baked in at build time, public by design):
 | `VITE_TILES_URL` | optional external PMTiles URL (also add it to the CSP `connect-src`) |
 | `VITE_DEMO_SHOWCASE` | optional, keep unset in production |
 
-Edge Function secrets (`npx supabase secrets set …`, never in a `VITE_` variable): `TURNSTILE_SECRET_KEY`, `HASH_SALT`, `ALLOWED_ORIGINS`, `CRON_SECRET` (same value as the Vault secret `cron_secret`), optional `CLIENT_IP_HEADER`. `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are injected by the runtime.
+Edge Function secrets (`npx supabase secrets set …`, never in a `VITE_` variable): `TURNSTILE_SECRET_KEY`, `HASH_SALT`, `ALLOWED_ORIGINS`, `CRON_SECRET` (same value as the Vault secret `cron_secret`), optional `CLIENT_IP_HEADER`, optional and temporary `TOLET_BOOST_HASH` + `TOLET_BOOST_UNTIL` (a higher To-Let limit for one browser until that time; `_shared/boost.ts`). `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are injected by the runtime.
 
 GitHub Actions secrets: `SUPABASE_URL`, `SUPABASE_ANON_KEY` (keepalive), `SUPABASE_DB_URL` (Session pooler string, backups), `BACKUP_AGE_RECIPIENT` (age public key, backups), `NETLIFY_BUILD_HOOK_URL`.
 
@@ -124,7 +125,7 @@ Dependabot opens weekly PRs for npm and Actions. Security reports: [SECURITY.md]
 | `public/` | tiles, map fonts and sprite, `localities.json` (must equal `_shared/localities.ts`; a test enforces it) |
 | `docs/wrap/` | final audit: report, ledger, ACR, threat model, release checklist, owner actions, ADRs |
 
-Design and history: [SPEC.md](SPEC.md) (v2, original design), [NEXT-PHASES.md](NEXT-PHASES.md), [PHASE-2C.md](PHASE-2C.md), [CHANGELOG.md](CHANGELOG.md). Root-level `*_REPORT.md`, `*_CHECKLIST.md` and `*_ANALYSIS.md` files are dated snapshots from 12–26 Nov, kept for history.
+Design and history: [SPEC.md](SPEC.md) (v2, original design), [NEXT-PHASES.md](NEXT-PHASES.md), [PHASE-2C.md](PHASE-2C.md), [CHANGELOG.md](CHANGELOG.md). Root-level `*_REPORT.md`, `*_CHECKLIST.md` and `*_ANALYSIS.md` files are dated snapshots from 12–26 Nov, kept for history. The 8 Dec launch check is at the end of [STATUS.md](STATUS.md).
 
 ## Deviations from SPEC v2
 
