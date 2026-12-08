@@ -2,18 +2,18 @@
 
 An anonymous, crowdsourced rent map for Guwahati. Renters pin what they pay (no name, no contact, location rounded to ~110 m), and anyone can see medians by locality, monsoon waterlogging reports and photos of To-Let boards.
 
-**Live:** https://guwahati-rent.netlify.app · **Release:** `v0.5.0` (+ 8 Dec maintenance fixes on `main`) · **Status:** wrapped (maintenance mode), production-ready; clean-data launch in progress, see below.
+**Live:** https://guwahati-rent.netlify.app · **Release:** `v0.5.2` · **Status:** live in production (public launch 8 Dec 2026), see below.
 
 ## Status (8 Dec 2026)
 
-The project is **wrapped**: no further feature phases. Phase 3 (owner listings, seeker matching, email digests) and Phase 4 (locality SEO pages, Rent Index) are **cancelled**. Only bug fixes, security fixes and the wrap-up items are in scope.
+The site is **live**: test data was cleared on 8 Dec and real rents are being collected. Phases 0–2c are built. **Future work:** Phase 3 (owner listings, seeker matching, email digests; needs a custom domain for email) and Phase 4 (locality SEO pages, Rent Index, custom domain), planned after launch once there are enough real pins.
 
 | | |
 |---|---|
 | Frontend | `main` auto-deploys to Netlify (Phases 0, 1, 2a, 2, 2b importer, 2c) |
 | Database | Supabase `ngssgjuagrlyhsvtiwhk`, South Asia (Mumbai); migrations `0001`–`0011` applied (26 Nov) |
 | Edge Functions | all 8 deployed (2c.2 versions) |
-| Public data | **0 rents** on the live map (checked 8 Dec). The owner is emptying all test data for a clean launch, then collecting real rents |
+| Public data | Clean start on 8 Dec (all test data removed); real rents from launch onwards |
 | 8 Dec fixes | photo metadata stripped before upload, iOS Safari dialog fix, "reported gone" remembered across refresh, temporary To-Let boost (ends 14 Dec) |
 | Demo showcase | built, opt-in (`VITE_DEMO_SHOWCASE`), **off** in production |
 | Open items | [docs/wrap/WRAP_REPORT.md](docs/wrap/WRAP_REPORT.md) (release verdict) and [docs/wrap/HUMAN_REQUIRED.md](docs/wrap/HUMAN_REQUIRED.md) (owner actions) |

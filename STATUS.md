@@ -1,14 +1,16 @@
-# Guwahati Rent: Project Status (wrap-up)
+# Guwahati Rent: Project Status
 
-**As of 8 Dec 2026** (wrap-up 26 Nov; maintenance fixes and the clean-data launch check 8 Dec). The latest audit (release verdict, open items, owner actions) is in [docs/wrap/](docs/wrap/WRAP_REPORT.md). This file is the single current source of truth. Where any other doc disagrees about *status*, this file wins.
-SPEC.md, NEXT-PHASES.md and PHASE-2C.md still describe *how* the system works. The dated audit reports are historical snapshots.
+**As of 8 Dec 2026: live in production** (public launch 8 Dec, after a clean-data reset and launch check). The 26 Nov audit is in [docs/wrap/](docs/wrap/WRAP_REPORT.md). This file is the single current source of truth. Where any other doc disagrees about *status*, this file wins.
+SPEC.md, NEXT-PHASES.md and PHASE-2C.md describe *how* the system works. The dated audit reports are historical snapshots.
 
-## Decision: the project is wrapped
+## Status: live
 
-No further phases are planned.
-- **Phase 3** (owner listings, seeker matching, email digests) and **Phase 4** (locality SEO pages, Rent Index) are **cancelled**, not deferred.
-- The site stays live on `https://guwahati-rent.netlify.app` (Netlify subdomain; no custom domain) in maintenance mode.
-- Remaining work is the final changes listed below plus a wrap-up pass (to be specified separately).
+- The site is live on `https://guwahati-rent.netlify.app` (Netlify subdomain; a custom domain comes with Phase 3/4).
+- Built: Phases 0, 1, 2a, 2b (importer), 2 and 2c. Released as `v0.5.2`.
+- **Future work** (after launch, roughly once there are ~300 real pins):
+  - **Phase 3:** owner listings, seekers, matching, email digests, unsubscribe. Needs a custom domain and Resend. Tables `seekers`, `matches`, `interests` already exist, unused.
+  - **Phase 4 (remaining parts):** locality SEO pages and Rent Index, custom domain. Its To-Let, admin, legal pages and workflows were already built in Phase 2a.
+  - Later: area stats, "watch this area" alerts, To-Let spotter leaderboard.
 
 ## What is live
 
@@ -24,7 +26,7 @@ No further phases are planned.
 | Release tag | `v0.5.0` (26 Nov) covers 2c and the showcase. The 8 Dec fixes are on `main`, untagged | `git tag` |
 | 8 Dec maintenance | Photo metadata stripped before upload (`src/ui/strip-metadata.ts`); iOS Safari dialog body no longer collapses; "reported gone" kept in localStorage (`gr.reportedTolet`); temporary To-Let boost (`_shared/boost.ts`, secrets `TOLET_BOOST_HASH`/`TOLET_BOOST_UNTIL`, ends 14 Dec 00:00 IST); To-Let timing code added then removed | 8 Dec: live JS/CSS contain the fixes and no timing code. Function deploy not verifiable from outside: check logs for `[tolet-timing]` |
 
-## Launch checklist at wrap-up
+## Launch checklist
 
 | ID | Item | State |
 |---|---|---|
@@ -32,7 +34,7 @@ No further phases are planned.
 | P0-2 | Phone smoke test of every write path | Done (owner-reported 26 Nov) |
 | P0-3 | Client-IP header | Done (12 Nov) |
 | P0-4 | Cron + Vault: `tolet-maintenance` runs and gets HTTP 200 | **Done (8 Dec).** `flag-outliers`, `cleanup`, `tolet-maintenance` succeeded nightly 4–7 Dec; `net._http_response` 200 at 7 Dec 21:45 UTC |
-| P0-5 | Privacy contact + DPDP review | Contact live 26 Nov (m.yogesh0197@gmail.com); policy states region, processors, retention. Legal review not done (accepted for a wrapped side project) |
+| P0-5 | Privacy contact + DPDP review | Contact live 26 Nov (m.yogesh0197@gmail.com); policy states region, processors, retention. Legal review not done (accepted by the owner for launch) |
 | P0-6 | 30 locality centres checked against real places | **Open.** 8 Dec automated pass against OpenStreetMap: every centre that OSM resolves to a suburb/neighbourhood is within 0.9 km; 8 names not found (kahilipara, ganeshguri, rukminigaon, gs-road, lalganesh, lokhra, bhetapara, jorabat) and 9 resolved only to a single building or amenity 1.4–5.7 km away (six-mile, khanapara, zoo-road, dispur, hatigaon, narengi, adabari, garchuk, basistha). Needs a look by someone who knows Guwahati |
 | P0-7 | 150+ real pins in 15+ localities | **Open.** 8 Dec: owner decided a clean-data launch (all user data emptied, then real pins collected). Owner reported done, but later on 26 Nov `public_pins` returned **0** rows (the 15 Nov Basistha test pin was deleted). Tracked as P0 PW-02 in [docs/wrap/PENDING.md](docs/wrap/PENDING.md). |
 | P0-8 | Lighthouse mobile + budget Android over 4G | **Partly done.** Lighthouse mobile on the live URL, 8 Dec (empty map): Performance 54 (LCP 4.4 s, TBT 1,950 ms, CLS 0.025), Accessibility 100, Best practices 92, SEO 100. The one console error is Netlify's injected HUD badge (an inline script in a `srcdoc` iframe blocked by our CSP), not app code. Re-run 8 Dec afternoon (2 runs each): live 90 and 95 (LCP 1.8–2.5 s, TBT 95–128 ms); PR #14 preview 83 and 98. The morning's 54 was an outlier. Budget Android: open |

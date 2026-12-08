@@ -36,7 +36,7 @@ select j.jobname, d.status, d.return_message, d.start_time
   from cron.job_run_details d join cron.job j using (jobid) order by d.start_time desc limit 10;
 select status_code, created from net._http_response order by created desc limit 5;   -- expect 200
 ```
-A 401 means `CRON_SECRET` differs between Vault and the function secrets. If a `service_role_key` Vault secret exists, delete it (nothing uses it since Phase 3 was cancelled).
+A 401 means `CRON_SECRET` differs between Vault and the function secrets. If a `service_role_key` Vault secret exists, delete it (nothing uses it until Phase 3 is built).
 
 ### 5. Delete the old Frankfurt project: PW-05 · 5 min
 Supabase dashboard → project `apgdczuofczobxaggsfy` → Settings → General → Delete project. A paused project still holds data.
