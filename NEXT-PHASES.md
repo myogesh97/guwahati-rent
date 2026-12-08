@@ -1,6 +1,6 @@
 # Guwahati Rent — Next Phases (2a, 2b, 2)
 
-> **26 Nov 2026: project wrapped.** Phases 2a, 2b (importer), 2 and 2c are done; nothing after them will be built. See [STATUS.md](STATUS.md).
+> **8 Dec 2026: live in production.** Phases 2a, 2b (importer), 2 and 2c are done. Phase 3 and Phase 4 are future work (§5). See [STATUS.md](STATUS.md).
 
 > Read this together with `SPEC.md` (v2) and `README.md`. Where this file and SPEC.md disagree, **this file wins** (it is newer).
 > Written 30 Oct 2026. Phase 0 and Phase 1 are **done and live**: `https://guwahati-rent.netlify.app`, Supabase project `ngssgjuagrlyhsvtiwhk` (South Asia (Mumbai); moved 15 Nov 2026, see MIGRATE-REGION.md).
@@ -419,9 +419,9 @@ grant all on public.moderation_log to service_role;
 
 ---
 
-## 5. Not built (project wrapped 26 Nov 2026)
+## 5. Future work (not built yet)
 
-The items below were deferred until ~300 real pins. With the project wrapped, they are **cancelled**. The "Never" rules still apply to any maintenance work.
+The items below are planned for after launch, roughly once there are ~300 real pins. Specs: SPEC.md §15 (Phase 3, Phase 4). The "Never" rules apply to all future work.
 
 **Never:** fake/dummy pins presented as real rents in production (dev-only demo mode stays clearly labelled and out of production builds). Public comments on pins (they fill with "how do I contact?" spam and personal data).
 

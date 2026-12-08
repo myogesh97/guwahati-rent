@@ -1,6 +1,6 @@
 # Security policy
 
-Guwahati Rent is a small, volunteer-run project in maintenance mode. Security fixes are still made.
+Guwahati Rent is a small, volunteer-run project, live in production since 8 Dec 2026. Security fixes take priority over other work.
 
 ## Reporting a vulnerability
 

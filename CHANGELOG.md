@@ -1,6 +1,8 @@
 # Changelog
 
-## 8 Dec 2026: maintenance fixes (untagged, `main`)
+## 8 Dec 2026: public launch (`v0.5.1`, `v0.5.2`)
+
+The site goes live in production with a clean database. Phase 3 and Phase 4 move from cancelled to future work.
 
 - To-Let photos: metadata blocks are stripped from the encoded file before upload (`src/ui/strip-metadata.ts`), on top of the canvas re-encode.
 - iOS Safari: dialog bodies no longer collapse (`flex: 1 1 auto`).
