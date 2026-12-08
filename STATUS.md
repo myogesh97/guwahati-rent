@@ -84,4 +84,4 @@ The owner decided to empty every user-data table (pins incl. survey pins, contac
 | To-Let upload time on iPhone | NOT RECORDED | Getting the upload URL took ~1.1 s; total time not reported |
 | Budget Android | NOT TESTED | Owner only (writes to production / real devices / SQL editor) |
 
-Known gap (8 Dec): the admin page can only remove an approved To-Let board after 3 "gone" reports (`admin-review` `list_gone` / `remove_board`). To take one down earlier, run in the SQL editor: `update public.tolet_boards set status = 'gone', reviewed_at = now() where id = '<id>';` and `tolet-maintenance` deletes the row and photos overnight. The 8 Dec iPhone test board (`e78b2ba7…`) is removed this way.
+Admin gap fixed (8 Dec): the admin page only listed boards with 3+ "gone" reports, so an approved board could not be taken down earlier without SQL. `admin-review` now has `list_live`, and `remove_board` accepts any approved board; the boards tab shows an "On the map" list with Remove. **Deploy `admin-review` before the frontend** (DEPLOY.md order). The 8 Dec iPhone test board (`e78b2ba7…`) was removed with SQL.

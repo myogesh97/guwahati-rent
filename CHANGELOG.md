@@ -8,6 +8,9 @@
 - Temporary To-Let boost for one browser (`_shared/boost.ts`, secrets `TOLET_BOOST_HASH` / `TOLET_BOOST_UNTIL`); switches itself off on 14 Dec 2026 00:00 IST.
 - Upload timing instrumentation was added to diagnose slow To-Let uploads and removed again (`8ad07a7`).
 - TypeScript pinned to 6.0 to fix an install conflict.
+- Admin: new "On the map" list on the boards tab; Remove works on any approved board, not only ones with 3 "gone" reports (`admin-review`: `list_live`, relaxed `remove_board`). Fixes the earlier need for SQL.
+- Performance: the page paints (welcome dialog included) before the MapLibre chunk starts, so its long start-up task no longer delays the first paint on slow phones.
+- Terms: To-Let photos only of boards in public places; no faces, number plates or home interiors.
 
 ## Project wrapped (26 Nov 2026)
 

@@ -49,7 +49,7 @@ flowchart LR
 - **Reads**: plain `fetch` to PostgREST views (`public_pins`, `public_tolet`, `public_stats_city`, `public_stats_locality`) and the `area_stats` RPC. Private tables are not readable by the anon key.
 - **Writes**: only through Edge Functions (`supabase/functions/`): `submit-pin`, `edit-pin`, `report-pin`, `tolet-upload-url`, `submit-tolet`, `report-tolet`, `admin-review`, `tolet-maintenance`. Each validates with zod, verifies Turnstile server-side, rate-limits on salted IP and browser hashes, and rounds coordinates (pins 3 dp, boards 4 dp).
 - **Privacy in the database** (`0010_privacy_k_anon.sql`): a society name is public only when 3+ pins within 300 m share it; size is public only as a band; stats are medians of groups of 3+.
-- **Admin**: `/admin.html`, Supabase Auth magic link, gated by the `admins` table inside `admin-review`.
+- **Admin**: `/admin.html`, Supabase Auth magic link, gated by the `admins` table inside `admin-review`. Boards tab: pending (approve/reject), reported gone (keep/remove) and on the map (remove); pins tab: reported pins (keep/remove).
 
 Rules that must never be broken are in [SPEC.md](SPEC.md) §5 (also summarised in [CLAUDE.md](CLAUDE.md)).
 
