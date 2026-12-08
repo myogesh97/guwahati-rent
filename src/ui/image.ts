@@ -2,6 +2,7 @@
 // Re-encoding through a canvas drops EXIF (including GPS) and every other metadata block,
 // which is required for privacy: the original file is never uploaded.
 import type { ToletExt } from '../../supabase/functions/_shared/rules';
+import { stripMetadata } from './strip-metadata';
 
 export class ImageError extends Error {}
 
@@ -50,10 +51,15 @@ async function encode(
   throw new ImageError('This photo is too detailed to upload. Please take it again.');
 }
 
+async function clean(blob: Blob, ext: ToletExt): Promise<Blob> {
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  return new Blob([stripMetadata(bytes, ext)], { type: blob.type });
+}
+
 async function compressAs(bitmap: ImageBitmap, ext: ToletExt): Promise<Compressed> {
   const full = await encode(draw(bitmap, FULL.edge), FULL, ext);
   const thumb = await encode(draw(bitmap, THUMB.edge), THUMB, ext);
-  return { full, thumb, ext };
+  return { full: await clean(full, ext), thumb: await clean(thumb, ext), ext };
 }
 
 /** Instant checks, before any decoding, so a wrong file is reported straight away. */

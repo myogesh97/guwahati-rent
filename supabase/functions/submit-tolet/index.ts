@@ -6,6 +6,7 @@
 import { z } from 'npm:zod@3';
 import { admin } from '../_shared/supabase.ts';
 import { withinRateLimit } from '../_shared/ratelimit.ts';
+import { toletLimit } from '../_shared/boost.ts';
 import { clientIp, safeEqual, saltedHash } from '../_shared/crypto.ts';
 import { fail, ok, preflight, readJson } from '../_shared/http.ts';
 import { requireConsent } from '../_shared/consent.ts';
@@ -88,7 +89,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    if (!(await withinRateLimit('submit-tolet', clientIp(req), browserId, 10))) {
+    if (!(await withinRateLimit('submit-tolet', clientIp(req), browserId, await toletLimit(browserId, 10)))) {
       return fail(req, 429, 'Too many boards today. Try again tomorrow.');
     }
 

@@ -4,6 +4,7 @@ import { z } from 'npm:zod@3';
 import { admin } from '../_shared/supabase.ts';
 import { verifyTurnstile } from '../_shared/turnstile.ts';
 import { withinRateLimit } from '../_shared/ratelimit.ts';
+import { toletLimit } from '../_shared/boost.ts';
 import { clientIp, saltedHash } from '../_shared/crypto.ts';
 import { inGuwahati, round4, toWkt4 } from '../_shared/geo.ts';
 import { fail, ok, preflight, readJson } from '../_shared/http.ts';
@@ -41,7 +42,7 @@ Deno.serve(async (req) => {
       });
     }
     // Rate limit after the cheap checks, so a wrong spot doesn't use up the daily quota.
-    if (!(await withinRateLimit('tolet-upload', ip, b.browserId, 5))) {
+    if (!(await withinRateLimit('tolet-upload', ip, b.browserId, await toletLimit(b.browserId, 5)))) {
       return fail(req, 429, 'You have added the maximum number of boards for today. Try again tomorrow.');
     }
 
