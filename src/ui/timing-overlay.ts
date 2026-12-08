@@ -35,6 +35,8 @@ function ensurePanel(): HTMLDivElement {
 /** console.log, plus the same line on the visible panel. */
 export function toletTiming(msg: string): void {
   console.log(msg);
+  // Visitors never see the panel: it needs ?timing in the address.
+  if (!new URLSearchParams(location.search).has('timing')) return;
   const p = ensurePanel();
   const line = document.createElement('div');
   line.textContent = msg;
