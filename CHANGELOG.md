@@ -1,5 +1,14 @@
 # Changelog
 
+## 8 Dec 2026: maintenance fixes (untagged, `main`)
+
+- To-Let photos: metadata blocks are stripped from the encoded file before upload (`src/ui/strip-metadata.ts`), on top of the canvas re-encode.
+- iOS Safari: dialog bodies no longer collapse (`flex: 1 1 auto`).
+- "Board is gone": the reported state is kept in localStorage (`gr.reportedTolet`), so a refresh does not re-enable the button.
+- Temporary To-Let boost for one browser (`_shared/boost.ts`, secrets `TOLET_BOOST_HASH` / `TOLET_BOOST_UNTIL`); switches itself off on 14 Dec 2026 00:00 IST.
+- Upload timing instrumentation was added to diagnose slow To-Let uploads and removed again (`8ad07a7`).
+- TypeScript pinned to 6.0 to fix an install conflict.
+
 ## Project wrapped (26 Nov 2026)
 
 No further phases: Phase 3 (listings, seekers, email) and Phase 4 (locality SEO pages) are cancelled. The site stays live in maintenance mode on the Netlify subdomain. Current state: [STATUS.md](STATUS.md). Everything below is deployed; tag it `v0.5.0`.

@@ -71,4 +71,4 @@ Tag every production release (`git tag v0.x && git push --tags`) so there is alw
 
 ## 6. Pending release
 
-None. Everything is deployed (migrations 0001–0010, all 8 functions, `main` on Netlify), verified 26 Nov 2026. The project is wrapped: see [STATUS.md](STATUS.md). For any maintenance fix, keep the order: db → functions → frontend, and tag the release.
+None in the repo. Migrations 0001–0011, all 8 functions and `main` on Netlify are deployed (verified 26 Nov 2026; the 8 Dec frontend fixes are live, checked 8 Dec). The 8 Dec changes to `submit-tolet` and `tolet-upload-url` (boost, timing code added then removed) must be deployed from `main`: confirm in the Edge Function logs that no `[tolet-timing]` lines appear. Tag the 8 Dec state (`v0.5.1`) after the clean-data launch. The project is wrapped: see [STATUS.md](STATUS.md). For any maintenance fix, keep the order: db → functions → frontend, and tag the release.
