@@ -13,7 +13,6 @@ import {
   type Compressed,
 } from '../ui/image';
 import { toast } from '../ui/toast';
-import { toletTiming } from '../ui/timing-overlay'; // TODO(perf): remove after the slow-upload investigation
 import { TurnstileWidget } from '../ui/turnstile';
 import { inGuwahati } from '../../supabase/functions/_shared/rules';
 
@@ -26,11 +25,6 @@ interface Options {
 }
 
 const MAX_ACCURACY_M = 150;
-
-// TODO(perf): temporary instrumentation for the slow-upload investigation; remove when done.
-document.addEventListener('visibilitychange', () => {
-  toletTiming(`[tolet-timing] document.visibilityState -> ${document.visibilityState} @${Math.round(performance.now())}`);
-});
 
 export function setupToletForm({ pickOnMap, onUploaded }: Options) {
   const dlg = $dialog('dlg-tolet');
@@ -154,10 +148,8 @@ export function setupToletForm({ pickOnMap, onUploaded }: Options) {
     tell();
     sync();
     let bitmap: ImageBitmap | null = null;
-    const tPhoto0 = performance.now(); // TODO(perf): remove after the slow-upload investigation
     try {
       bitmap = await decodePhoto(f);
-      toletTiming(`[tolet-timing] decodePhoto: ${Math.round(performance.now() - tPhoto0)}ms`);
       if (mine !== shot) return;
       drawPreview(preview, bitmap, {
         width: preview.parentElement?.clientWidth || 320,
@@ -168,11 +160,7 @@ export function setupToletForm({ pickOnMap, onUploaded }: Options) {
       showSpot();
       sync();
       if (!spot && !locMsg) locate(); // find the location while the photo compresses
-      const tCompress0 = performance.now();
       const done = await compressBitmap(bitmap); // the original file is never uploaded
-      toletTiming(
-        `[tolet-timing] compressBitmap: ${Math.round(performance.now() - tCompress0)}ms (full ${done.full.size}B, thumb ${done.thumb.size}B)`,
-      );
       if (mine !== shot) return;
       photo = done;
     } catch (e) {
@@ -193,7 +181,6 @@ export function setupToletForm({ pickOnMap, onUploaded }: Options) {
   }
 
   file.addEventListener('change', () => {
-    toletTiming(`[tolet-timing] camera/file picker closed (change event) @${Math.round(performance.now())}`);
     const f = file.files?.[0];
     file.value = ''; // so choosing the same photo again still fires "change"
     if (f) void usePhoto(f);
@@ -204,10 +191,7 @@ export function setupToletForm({ pickOnMap, onUploaded }: Options) {
   });
 
   consent.addEventListener('change', sync);
-  pick.addEventListener('click', () => {
-    toletTiming(`[tolet-timing] opening camera (file.click, from Pick button) @${Math.round(performance.now())}`);
-    file.click();
-  });
+  pick.addEventListener('click', () => file.click());
   tap.addEventListener('click', () => {
     locating++;
     closeDialog(dlg);
@@ -221,15 +205,11 @@ export function setupToletForm({ pickOnMap, onUploaded }: Options) {
     showError(null);
     sync();
     showSpot();
-    const tSubmit0 = performance.now(); // TODO(perf): remove after the slow-upload investigation
-    toletTiming(`[tolet-timing] submit tapped @${Math.round(tSubmit0)}`);
     try {
       say('Running the spam check…');
       const token = await turnstile.waitForToken();
-      toletTiming(`[tolet-timing] spam check settled at +${Math.round(performance.now() - tSubmit0)}ms`);
       if (!token) throw new ApiError('Please complete the spam check above, then try again.', 0);
       const id = browserId();
-      const tUploadUrl0 = performance.now();
       const up = await requestToletUpload({
         turnstileToken: token,
         browserId: id,
@@ -238,28 +218,13 @@ export function setupToletForm({ pickOnMap, onUploaded }: Options) {
         ext: photo.ext,
         consent: true,
       });
-      toletTiming(
-        `[tolet-timing] tolet-upload-url: ${Math.round(performance.now() - tUploadUrl0)}ms (total +${Math.round(performance.now() - tSubmit0)}ms)`,
-      );
       say('Uploading the photo…');
-      const tUpload0 = performance.now();
       await Promise.all([
-        uploadToSignedUrl(up.uploads.full, photo.full).then(() =>
-          toletTiming(`[tolet-timing] PUT full: ${Math.round(performance.now() - tUpload0)}ms`),
-        ),
-        uploadToSignedUrl(up.uploads.thumb, photo.thumb).then(() =>
-          toletTiming(`[tolet-timing] PUT thumb: ${Math.round(performance.now() - tUpload0)}ms`),
-        ),
+        uploadToSignedUrl(up.uploads.full, photo.full),
+        uploadToSignedUrl(up.uploads.thumb, photo.thumb),
       ]);
-      toletTiming(
-        `[tolet-timing] both photo PUTs done in ${Math.round(performance.now() - tUpload0)}ms (total +${Math.round(performance.now() - tSubmit0)}ms)`,
-      );
       say('Finishing…');
-      const tFinish0 = performance.now();
       await submitTolet(up.boardId, id);
-      toletTiming(
-        `[tolet-timing] submit-tolet: ${Math.round(performance.now() - tFinish0)}ms (TOTAL +${Math.round(performance.now() - tSubmit0)}ms)`,
-      );
       closeDialog(dlg);
       reset();
       toast(
@@ -269,9 +234,6 @@ export function setupToletForm({ pickOnMap, onUploaded }: Options) {
       );
       onUploaded();
     } catch (e) {
-      console.log(
-        `[tolet-timing] submit FAILED after +${Math.round(performance.now() - tSubmit0)}ms: ${e instanceof Error ? e.message : e}`,
-      );
       busy = false;
       say('');
       showError(e instanceof ApiError ? e.message : 'Something went wrong. Please try again.');
@@ -291,12 +253,8 @@ export function setupToletForm({ pickOnMap, onUploaded }: Options) {
     start(trigger?: HTMLElement | null): void {
       if (!busy) reset();
       openDialog(dlg, trigger);
-      console.log('[tolet-timing] dialog opened, mounting turnstile', performance.now());
       mountCheck();
-      if (!shown) {
-        console.log('[tolet-timing] opening camera (file.click, from start())', performance.now());
-        file.click();
-      }
+      if (!shown) file.click();
     },
     /** Back from tapping the map. `at` is null when the user cancelled. */
     resume(at: { lat: number; lng: number } | null): void {

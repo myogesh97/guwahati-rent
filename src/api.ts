@@ -4,7 +4,6 @@
 import { BACKEND_READY, SUPABASE_ANON_KEY, SUPABASE_URL } from './config';
 import type { AreaStat, CityStat, LocalityStat, PublicBoard, PublicPin } from './types';
 import type { ToletExt } from '../supabase/functions/_shared/rules';
-import { toletTiming } from './ui/timing-overlay'; // TODO(perf): remove after the slow-upload investigation
 
 /**
  * Only the `apikey` header: it works with both legacy anon JWTs and new `sb_publishable_` keys.
@@ -72,7 +71,6 @@ export async function fetchPinDetails(id: string): Promise<PublicPin> {
 
 async function callFunction<T>(name: string, body: unknown): Promise<T> {
   if (!BACKEND_READY) throw new ApiError('The site is in read-only mode right now.', 503);
-  const tFetch0 = performance.now(); // TODO(perf): remove after the slow-upload investigation
   let res: Response;
   try {
     res = await fetch(`${SUPABASE_URL}/functions/v1/${name}`, {
@@ -80,9 +78,7 @@ async function callFunction<T>(name: string, body: unknown): Promise<T> {
       headers: headers({ 'Content-Type': 'application/json' }),
       body: JSON.stringify(body),
     });
-    toletTiming(`[tolet-timing] fetch ${name}: ${Math.round(performance.now() - tFetch0)}ms (status ${res.status})`);
   } catch {
-    toletTiming(`[tolet-timing] fetch ${name}: FAILED after ${Math.round(performance.now() - tFetch0)}ms`);
     if (navigator.onLine) {
       // Usually CORS: this site's origin is missing from the function's ALLOWED_ORIGINS secret.
       console.warn(`Could not reach ${name}. If you run this site, check ALLOWED_ORIGINS.`);
@@ -243,7 +239,6 @@ export const requestToletUpload = (body: {
  * is the same request storage-js 2.x `uploadToSignedUrl` sends for non-Blob bodies.
  */
 export async function uploadToSignedUrl(url: string, blob: Blob): Promise<void> {
-  const t0 = performance.now(); // TODO(perf): remove after the slow-upload investigation
   let res: Response;
   try {
     res = await fetch(url, {
@@ -251,9 +246,7 @@ export async function uploadToSignedUrl(url: string, blob: Blob): Promise<void> 
       body: blob,
       headers: { apikey: SUPABASE_ANON_KEY, 'Content-Type': blob.type, 'x-upsert': 'false' },
     });
-    toletTiming(`[tolet-timing] PUT (${blob.size}B): ${Math.round(performance.now() - t0)}ms`);
   } catch {
-    toletTiming(`[tolet-timing] PUT (${blob.size}B): FAILED after ${Math.round(performance.now() - t0)}ms`);
     throw new ApiError('The upload was interrupted. Check your connection and try again.', 0);
   }
   if (!res.ok) {
