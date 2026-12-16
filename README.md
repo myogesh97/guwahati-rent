@@ -137,6 +137,16 @@ Design and history: [SPEC.md](SPEC.md) (v2, original design), [NEXT-PHASES.md](N
 - Reads use plain `fetch` instead of supabase-js (smaller bundle); zod runs only in the Edge Functions.
 - Public functions use `verify_jwt = false` and protect themselves (Turnstile, rate limits, tokens). This is required for `sb_publishable_` keys.
 
+## Contributing
+
+This is a solo-owner, volunteer-run project with production user data, so contributions are handled carefully:
+
+- Open an issue or small PR for bug fixes, dependency bumps or doc fixes. Dependabot already opens weekly PRs for npm and Actions.
+- Before opening a PR: `npm run typecheck && npm run lint && npm test && npm run test:deno && npm run test:db && npm run build` must pass (CI runs the same). Run `npm run test:browser` too if you touched the UI.
+- New features (anything beyond a bug fix) should be discussed first — see [NEXT-PHASES.md](NEXT-PHASES.md) §5 for what is and isn't planned, and [CLAUDE.md](CLAUDE.md) for the rules that apply to any change (security rules in particular are non-negotiable).
+- Never commit `.env`, never touch production data or Supabase config directly, never bypass Turnstile/rate-limit/consent checks to "simplify" a form.
+- Security issues: report privately per [SECURITY.md](SECURITY.md), not as a public issue.
+
 ## Licence
 
 No licence file yet: all rights reserved by default. See [docs/wrap/HUMAN_REQUIRED.md](docs/wrap/HUMAN_REQUIRED.md).

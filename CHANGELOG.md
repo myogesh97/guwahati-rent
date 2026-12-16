@@ -1,5 +1,14 @@
 # Changelog
 
+## 16 Dec 2026: documentation audit (no code change)
+
+Full documentation audit against the actual source (migrations, Edge Functions, `src/`, `package.json`, `netlify.toml`, `.env.example`). No application code, migrations or production config were touched. Details: [DOCUMENTATION_AUDIT.md](DOCUMENTATION_AUDIT.md).
+
+- `docs/wrap/WRAP_REPORT.md`: added a banner — its 26 Nov "DO-NOT-SHIP for a public launch" verdict was overtaken by the owner's 8 Dec launch decision; current status is in STATUS.md.
+- `docs/wrap/adr/0004-wrapped-maintenance-mode.md`: added a "superseded 8 Dec 2026" note — Phase 3/4 moved from cancelled to future work, so the ADR's "cancelled" decision is historical, not current.
+- `README.md`: added a Contributing section (none existed).
+- Verified: `npm run typecheck` and `npm run lint` both pass clean; every relative Markdown link across the doc set resolves (one broken link introduced by this pass, in `WRAP_REPORT.md`, was fixed); env vars, table names, function names and script names in the docs were cross-checked against source and matched.
+
 ## 8 Dec 2026: public launch (`v0.5.1`, `v0.5.2`)
 
 The site goes live in production with a clean database. Phase 3 and Phase 4 move from cancelled to future work.
