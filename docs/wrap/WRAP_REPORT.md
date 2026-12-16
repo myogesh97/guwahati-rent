@@ -1,5 +1,7 @@
 # Wrap report: guwahati-rent
 
+> **Overtaken by events.** This is the 26 Nov audit. Its "DO-NOT-SHIP for a public launch" verdict was for an empty map (PW-02). The owner decided to launch anyway on 8 Dec 2026 after a clean-data reset, accepting that risk; the site has been live in public since then. Current status, including which items below are still open: [STATUS.md](../../STATUS.md). Kept as the audit record, not current guidance.
+
 **Verdict (updated 26 Nov, evening): SHIP-WITH-RISK for maintenance mode; DO-NOT-SHIP for a public launch until the map has real rents.** The backup leak, missing contact, fake deletion and policy gaps are fixed and verified on production. Open: 1 P0 (empty map, PW-02) and 4 P1s (cron unverified, Frankfurt project, screen-reader pass, locality centres).
 
 *Original verdict (26 Nov, afternoon): DO-NOT-SHIP, with three P0s (the first two now closed):*
